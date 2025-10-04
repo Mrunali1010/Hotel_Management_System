@@ -1,0 +1,31 @@
+<header>
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="logo">Hotel GE</a>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li><a href="{{ url_for('rooms') }}">Rooms</a></li>
+                <li><a href="{{ url_for('restaurant') }}">Restaurant</a></li>
+                <li><a href="{{ url_for('booking') }}">Booking</a></li>
+                <li><a href="{{ url_for('contact_us') }}">Contact</a></li>
+                <li><a href="{{ url_for('about_us') }}">About Us</a></li>
+                
+                {# --- ADDED: Welcome Message and Logged-In Links --- #}
+                {% if 'user_id' in session %}
+                    <li class="nav-welcome">
+                        Welcome, <strong>{{ username }}</strong>!
+                    </li>
+                    
+                    {% if session.get('is_admin') %}
+                        <li><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                {% else %}
+                {# --- ELSE: Not Logged In Links --- #}
+                    <li><a href="{{ url_for('login') }}">Login</a></li>
+                    <li><a href="{{ url_for('register') }}">Register</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</header>

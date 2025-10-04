@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Stay - Hotel GE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    {% include 'includes/header.html' %}
+
+    <main>
+        <section class="booking-hero-section">
+            <div class="booking-hero-content">
+                <h1>Book Your Stay</h1>
+                <p>Reserve your perfect room with us today.</p>
+            </div>
+        </section>
+
+        <section class="booking-section">
+            <div class="container">
+                <div class="booking-form-container">
+                    <h2>Booking Details</h2>
+                    <form id="booking-form">
+                        <div class="form-group">
+                            <label for="check-in">Check-in Date:</label>
+                            <input type="date" id="check-in" name="checkIn" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="check-out">Check-out Date:</label>
+                            <input type="date" id="check-out" name="checkOut" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="room-type">Room Type:</label>
+                            <select id="room-type" name="roomType" required>
+                                <option value="" disabled selected>Select a room type</option>
+                                <option value="Deluxe Suite">Deluxe Suite</option>
+                                <option value="Executive Room">Executive Room</option>
+                                <option value="Serenity Room">Serenity Room</option>
+                                <option value="Family Suite">Family Suite</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="guests">Number of Guests:</label>
+                            <input type="number" id="guests" name="guests" min="1" required>
+                        </div>
+                        <h3>Your Contact Information</h3>
+                        <div class="form-group">
+                            <label for="full-name">Full Name:</label>
+                            <input type="text" id="full-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email:</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number:</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        <button type="submit" class="booking-submit-btn">Confirm Booking</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'includes/footer.html' %}
+
+    <button id="voice-assistant-btn"><i class="fas fa-microphone"></i></button>
+    <div id="voice-status" class="voice-status"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomType = urlParams.get('room_type');
+            if (roomType) {
+                document.getElementById('room-type').value = roomType;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Hotel GE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    {% include 'includes/header.html' %}
+
+    <main>
+        <section class="rooms-hero-section">
+            <div class="rooms-hero-content">
+                <h1>About Hotel GE</h1>
+                <p>Learn more about our mission and history.</p>
+            </div>
+        </section>
+
+        <section class="about-us-content-section">
+            <div class="container">
+                <h2>Our Story</h2>
+                <p>Hotel GE was founded on the principle of providing an unparalleled hospitality experience. Our journey began with a simple idea: to create a space where guests feel not just welcome, but truly at home. We believe in blending modern luxury with timeless comfort to create a stay that is both memorable and enchanting. Every detail, from the architecture to the personalized service, is crafted with the guest in mind.</p>
+                
+                <h2>Our Mission</h2>
+                <p>Our mission is to set a new standard in hospitality. We are committed to providing exceptional service, exquisite dining, and a peaceful environment that allows every guest to relax and recharge. We strive to anticipate our guests' needs and exceed their expectations at every turn. At Hotel GE, your comfort and satisfaction are our highest priorities.</p>
+            </div>
+        </section>
+    </main>
+
+    {% include 'includes/footer.html' %}
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

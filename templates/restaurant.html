@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant - Hotel GE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    {% include 'includes/header.html' %}
+
+    <main>
+        <section class="restaurant-hero-section">
+            <div class="restaurant-hero-content">
+                <h1>Our Exquisite Menu</h1>
+                <p>Taste the flavors of India and beyond with our masterfully crafted dishes.</p>
+            </div>
+        </section>
+
+        <section class="food-menu-section">
+            <div class="container">
+                <h2>Restaurant Menu
+                    <span class="cart-icon" id="open-cart-btn" style="cursor: pointer; margin-left: 20px;">
+                        <i class="fas fa-shopping-cart" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                    </span>
+                </h2>
+                <div class="menu-categories">
+                    <button class="category-btn active" data-category="all">All</button>
+                    <button class="category-btn" data-category="starters">Starters</button>
+                    <button class="category-btn" data-category="main-course">Main Course</button>
+                    <button class="category-btn" data-category="desserts">Desserts</button>
+                    <button class="category-btn" data-category="beverages">Beverages</button>
+                </div>
+                <div class="food-menu-grid">
+                    {% for item in menu_items %}
+                        <div class="food-card" data-category="{{ item.category }}">
+                            <img src="{{ url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}">
+                            <div class="food-card-content">
+                                <h3>{{ item.name }}</h3>
+                                <p class="price">₹{{ item.price }}</p>
+                                <p>{{ item.description }}</p>
+                                <button class="add-to-cart-btn"
+                                    data-id="{{ item.id }}"
+                                    data-name="{{ item.name }}"
+                                    data-price="{{ item.price }}"
+                                    data-image="{{ item.image }}">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal-btn">&times;</span>
+                <h3>You need to be logged in to add items to your cart.</h3>
+                <p>Please log in or create an account to continue with your order.</p>
+                <div class="modal-buttons">
+                    <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+                    <a href="{{ url_for('register') }}" class="register-btn">Register</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% include 'includes/footer.html' %}
+    {% include 'includes/cart_sidebar.html' %}
+    {% include 'includes/recommendation_popup.html' %}
+
+    <button id="voice-assistant-btn"><i class="fas fa-microphone"></i></button>
+    <div id="voice-status" class="voice-status"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const categoryBtns = document.querySelectorAll('.category-btn');
+            const foodCards = document.querySelectorAll('.food-card');
+            const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+            const loginModal = document.getElementById('loginModal');
+            const closeModalBtn = document.querySelector('.close-modal-btn');
+            
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const category = btn.dataset.category;
+
+                    foodCards.forEach(card => {
+                        if (category === 'all' || card.dataset.category === category) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Event listener for "Add to Cart" buttons
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // Use the is_logged_in variable from Flask
+                    const isLoggedIn = {{ is_logged_in | tojson }};
+
+                    if (isLoggedIn) {
+                        const item = {
+                            id: button.dataset.id,
+                            name: button.dataset.name,
+                            price: parseFloat(button.dataset.price),
+                            image: button.dataset.image,
+                            quantity: 1
+                        };
+
+                        fetch('/api/add_to_cart', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(item),
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                showToast(data.message);
+                                updateCartDisplay();
+                            } else {
+                                showToast("Error adding item to cart.");
+                            }
+                        });
+
+                    } else {
+                        // User is not logged in, show the modal
+                        loginModal.style.display = 'flex';
+                    }
+                });
+            });
+
+            // Close modal when the 'x' is clicked
+            closeModalBtn.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+            });
+
+            // Close modal when clicking outside of it
+            window.addEventListener('click', (event) => {
+                if (event.target == loginModal) {
+                    loginModal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    {% include 'includes/header.html' %}
+
+    <main>
+        <section class="booking-hero-section">
+            <div class="booking-hero-content">
+                <h1>Welcome, Admin!</h1>
+                <p>You have successfully logged into the admin dashboard.</p>
+            </div>
+        </section>
+
+        <section class="dashboard-content">
+            <div class="container">
+                <h2>Admin Tools</h2>
+                <p>This is where you can manage hotel bookings, room inventory, and more. For now, this page is a placeholder to confirm your login. More features can be added here in the future.</p>
+            </div>
+        </section>
+    </main>
+
+    {% include 'includes/footer.html' %}
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

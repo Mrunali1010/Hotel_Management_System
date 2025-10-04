@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms - Hotel GE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    {% include 'includes/header.html' %}
+
+    <main>
+        <section class="rooms-hero-section">
+            <div class="rooms-hero-content">
+                <h1>Our Rooms & Suites</h1>
+                <p>Experience luxury and comfort in every stay.</p>
+            </div>
+        </section>
+
+        <section class="rooms-section">
+            <div class="container">
+                <div class="rooms-grid">
+                    {% for room in rooms_data %}
+                    <div class="room-card" data-room-id="{{ room.id }}">
+                        <img src="{{ url_for('static', filename='images/' + room.image) }}" alt="{{ room.name }}">
+                        <div class="room-card-content">
+                            <h3>{{ room.name }}</h3>
+                            <p class="price">₹{{ room.price }} / night</p>
+                            <p>{{ room.description }}</p>
+                            <a href="#" class="book-now-btn" data-room-name="{{ room.name }}" data-room-price="{{ room.price }}">Book Now</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <div id="loginModal" class="modal"> 
+            <div class="modal-content">
+                <span class="close-modal-btn">&times;</span>
+                <h3>You need to be logged in to book a room. ??????</h3>
+                <p>Please log in or create an account to continue with your booking.</p>
+                <div class="modal-buttons">
+                    <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+                    <a href="{{ url_for('register') }}" class="register-btn">Register</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% include 'includes/footer.html' %}
+
+    <button id="voice-assistant-btn"><i class="fas fa-microphone"></i></button>
+    <div id="voice-status" class="voice-status"></div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Placeholder function: Your script.js must call this with the recognized text.
+        // E.g., if script.js recognizes "Book Deluxe Suite", it should call: handleVoiceCommand("Book Deluxe Suite");
+        window.handleVoiceCommand = function(commandText) {
+            commandText = commandText.toLowerCase();
+
+            // 1. Check for a booking command
+            if (commandText.includes("book") || commandText.includes("select")) {
+                let roomName = null;
+
+                // Simple check for room types. You may need to expand this list.
+                if (commandText.includes("deluxe suite")) {
+                    roomName = "Deluxe Suite";
+                } else if (commandText.includes("executive room")) {
+                    roomName = "Executive Room";
+                } else if (commandText.includes("serenity room")) {
+                    roomName = "Serenity Room";
+                } else if (commandText.includes("family suite")) {
+                    roomName = "Family Suite";
+                }
+
+                if (roomName) {
+                    // Find the actual button for the room to trigger the click event
+                    const targetButton = document.querySelector(`.book-now-btn[data-room-name="${roomName}"]`);
+                    
+                    if (targetButton) {
+                        // Trigger the click event on the button, which handles login check and redirect
+                        targetButton.click();
+                        // You can also update the voice status here
+                        const voiceStatus = document.getElementById('voice-status');
+                        if(voiceStatus) voiceStatus.textContent = `Redirecting to booking for ${roomName}...`;
+                    } else {
+                        alert(`Room not found: ${roomName}`);
+                    }
+                    return; // Stop further command processing
+                }
+            }
+            
+            // If the command is not recognized as a room booking command:
+            const voiceStatus = document.getElementById('voice-status');
+            if(voiceStatus) voiceStatus.textContent = `Command not recognized. Try "Book Deluxe Suite."`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookNowButtons = document.querySelectorAll('.book-now-btn');
+            const loginModal = document.getElementById('loginModal');
+            const closeModalBtn = document.querySelector('.close-modal-btn');
+
+            // Close modal events
+            closeModalBtn?.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+            });
+            window.addEventListener('click', (event) => {
+                if (event.target === loginModal) {
+                    loginModal.style.display = 'none';
+                }
+            });
+
+            // Booking Button Logic (remains the same as before)
+            bookNowButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    const isLoggedIn = '{{ session.get("user_id") }}'; 
+
+                    if (isLoggedIn && isLoggedIn !== 'None' && isLoggedIn !== '') {
+                        const roomName = button.dataset.roomName;
+                        const roomPrice = button.dataset.roomPrice; 
+
+                        sessionStorage.setItem('selectedRoomPrice', roomPrice);
+                        
+                        window.location.href = `{{ url_for('booking') }}?room_type=${encodeURIComponent(roomName)}`;
+                    } else {
+                        // Show login modal if not logged in
+                        loginModal.style.display = 'flex';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
